@@ -8,24 +8,21 @@
 </head>
 <body>
 <div class="container">
-
   <div id="timer" style="position:sticky; top:10px; z-index:99; background:#dc2626; color:white; text-align:center; padding:12px; border-radius:10px; font-size:20px; font-weight:bold; margin-bottom:12px;">
     ⏰ Time Left: 1:30:00 - Tap Name to Start
   </div>
-
   <div class="header">
     <h1>📖 CHRISTIAN RELIGIOUS EDUCATION</h1>
     <h2>Grade 10 - December Holiday Assessment</h2>
     <p>Time: 1 Hour 30 Minutes &nbsp; | &nbsp; Total Marks: 100</p>
-    <p style="font-size:13px;">INSTRUCTIONS: Answer ALL questions in Section A and Section B. Write clearly. Exam auto-submits when time ends.</p>
+    <p style="font-size:13px;">Answer ALL questions in Section A and Section B. Exam auto-submits when time ends.</p>
   </div>
-
   <div class="card">
     <h2>✍️ Personal Details</h2>
     <label>Full Name</label>
     <input id="sName" type="text" placeholder="e.g Wanjiru Kamau">
     <label>Grade / Class</label>
-    <input id="sGrade" type="text" value="Grade 10" placeholder="Grade 10">
+    <input id="sGrade" type="text" value="Grade 10">
     <label>School</label>
     <input id="sSchool" type="text" placeholder="e.g St. Marys High School">
     <label>Admission Number</label>
@@ -33,24 +30,19 @@
     <label>Date</label>
     <input id="sDate" type="date">
   </div>
-
   <div class="card">
     <h2>SECTION A: Multiple Choice (20 Questions - 40 Marks)</h2>
-    <p>Choose the CORRECT answer. Each question is 2 marks. Read all options carefully.</p>
+    <p>Choose the CORRECT answer. Each question is 2 marks.</p>
     <div id="mcq"></div>
   </div>
-
   <div class="card">
     <h2>SECTION B: Written Questions (10 Questions - 60 Marks)</h2>
     <p>Write your answers in the spaces provided. Each question is 6 marks.</p>
     <div id="written"></div>
   </div>
-
   <button onclick="submitExam()">✅ Submit Exam For Marking</button>
-
   <div id="result" class="card" style="display:none"></div>
   <div id="teacherMark" class="card" style="display:none"></div>
-
   <p class="footer">December Holiday Assessment © 2026 • Grade 10 CRE<br>Set by <b>Precious Ndegwa</b></p>
 </div>
 <script src="script.js"></script>
