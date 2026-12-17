@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher View - Grade 10 CRE</title>
+<style>
+*{box-sizing:border-box} body{font-family:Arial,sans-serif;background:#fefce8;margin:0;padding:15px}
+.container{max-width:650px;margin:auto} .header{text-align:center;background:white;padding:20px;border-radius:14px;border:3px double #ca8a04;margin-bottom:15px}
+.card{background:white;padding:18px;border-radius:14px;margin-bottom:15px} .q{background:#fefce8;padding:14px;border-radius:10px;margin-top:12px;border:1px solid #fde68a}
+.q p{margin:0 0 8px 0;font-weight:bold} .opt{padding:8px 10px;border-radius:8px;margin-top:5px;background:white;border:1px solid #e5e7eb}
+.opt.chosen{border:2px solid #16a34a;background:#dcfce7;font-weight:bold} .opt.wrong-chosen{border:2px solid #dc2626;background:#fee2e2;font-weight:bold}
+.her-answer{background:white;padding:12px;border-radius:8px;border:1px solid #d1d5db;margin-top:8px;white-space:pre-wrap}
+input{width:100%;padding:12px;border-radius:8px;border:1px solid #d1d5db;font-size:16px} input.mark{width:70px} textarea{width:100%;padding:12px;border-radius:8px;border:1px solid #d1d5db;font-size:15px;min-height:70px}
+button{background:#16a34a;color:white;padding:14px;width:100%;border:none;border-radius:10px;font-weight:bold;font-size:16px;margin-top:12px;cursor:pointer}
+.student-box{background:white;padding:14px;border-radius:10px;margin-top:12px;border:2px solid #ca8a04;cursor:pointer}
+</style>
+</head>
+<body><div class="container">
+<div class="header"><h1>👩‍🏫 TEACHER ONLY</h1><p>Enter PIN to view her answers</p></div>
+<div id="lock" class="card">
+  <label>Teacher PIN</label>
+  <input id="pinInput" type="password" placeholder="Enter PIN - 1234">
+  <button onclick="unlock()">🔓 Unlock Teacher View</button>
+  <p id="pinError" style="color:red; display:none;">Wrong PIN! Only teacher can view.</p>
+</div>
+<div id="main" style="display:none;">
+  <div class="card"><button onclick="loadResults()">🔄 Refresh - Check For New Submissions</button></div>
+  <div id="list"></div><div id="detail"></div>
+</div></div>
+<script>
+const FIREBASE_URL = "https://grade-10-cre-exam-default-rtdb.firebaseio.com";
+const TEACHER_PIN = "1234";
+function unlock(){
+  if(document.getElementById("pinInput").value === TEACHER_PIN){
+    document.getElementById("lock").style.display="none";
+    document.getElementById("main").style.display="block";
+    loadResults();
+  } else { document.getElementById("pinError").style.display="block"; }
+}
+const mcqQuestions = [
+  { q: "1. In Genesis 1, the phrase 'Let us make man in our image' is best understood by scholars as pointing to:", opts: ["God talking to angels because they helped in creation", "The plurality within God / Trinity and God's relational nature", "God talking to Adam before he was created", "A mistake by the writer of Genesis"], ans: 1 },
+  { q: "2. A Grade 10 student argues: 'If God is good, why did He allow Adam and Eve to sin?' The BEST theological response is:", opts: ["God did not know they would sin", "God gave them free will, and love without choice is not true love", "God wanted them to fail so He could punish them", "The serpent was stronger than God"], ans: 1 },
+  { q: "3. In Genesis 3:15, God says the seed of the woman will crush the serpent's head. Christians interpret this as:", opts: ["A promise about Eve's children fighting snakes", "The first promise of a Saviour / Protoevangelium - Jesus defeating Satan", "A curse that women will fear snakes", "A rule that humans must kill all snakes"], ans: 1 },
+  { q: "4. Noah found favour with God, yet he later became drunk. This teaches that:", opts: ["God's chosen people never sin", "Even righteous people are still sinners who need grace", "Noah was not actually righteous", "Drinking is allowed for all Christians"], ans: 1 },
+  { q: "5. God told Abraham to sacrifice Isaac (Genesis 22). The MAIN purpose of this test was to:", opts: ["To see if Abraham loved Isaac more than God", "To prove God is cruel", "To test Abraham's faith and obedience, and foreshadow God's own sacrifice of His Son", "To make Abraham famous in Canaan"], ans: 2 },
+  { q: "6. Joseph forgave his brothers who sold him into slavery. His statement 'You meant evil, but God meant it for good' (Gen 50:20) shows:", opts: ["God causes evil so good can come", "God can use even human evil for His good purpose without being the author of evil", "Joseph was lying to make them feel better", "Selling brothers is not a sin if good comes from it"], ans: 1 },
+  { q: "7. When Moses said 'I am slow of speech' (Exodus 4:10), God responded by giving him Aaron. This shows:", opts: ["God only uses perfect, confident people", "God provides help for our weaknesses when He calls us", "Moses should not have been chosen", "Aaron was more important than Moses"], ans: 1 },
+  { q: "8. The Passover lamb in Exodus 12 is significant for Christians because:", opts: ["It was just a Jewish festival with no meaning today", "It foreshadows Jesus as the Lamb of God whose blood saves from death/judgement", "It teaches Christians must still kill lambs every year", "It was only about eating meat"], ans: 1 },
+  { q: "9. The FIRST commandment 'You shall have no other gods before me' is broken today when a Christian:", opts: ["Only prays on Sunday", "Puts money, phone, fame or a relationship above God", "Forgets to go to church once", "Wears a cross necklace"], ans: 1 },
+  { q: "10. In 1 Samuel 8, Israel's demand for a king was a rejection of God because:", opts: ["Kings are always evil", "They wanted a human king to replace God as their true King and fight their battles", "Samuel was a bad leader", "Other nations had better kings"], ans: 1 },
+  { q: "11. David is called 'a man after God's own heart' even though he committed adultery and murder. This is because:", opts: ["God ignores sin when you are famous", "David genuinely repented (Psalm 51) and turned back to God", "David's sins were not serious", "God had already forgiven him before he sinned"], ans: 1 },
+  { q: "12. On Mount Carmel (1 Kings 18), Elijah poured water on the sacrifice THREE times. The reason was:", opts: ["He made a mistake", "To prove it was not a trick - only God could burn a soaked sacrifice, showing Yahweh is the true God", "To waste water", "Because Baal liked water"], ans: 1 },
+  { q: "13. The prophet Amos condemned Israel for 'selling the righteous for silver' (Amos 2:6). This is MOST similar to which sin in Kenya today?", opts: ["Listening to loud music", "Corruption and bribery in courts and offices - justice sold to the rich", "Wearing short clothes", "Not attending church"], ans: 1 },
+  { q: "14. Jeremiah is called the 'weeping prophet' because:", opts: ["He cried all the time for no reason", "He wept over Judah's sin and coming judgement, yet kept preaching God's message faithfully", "He was afraid of people", "He lost his family"], ans: 1 },
+  { q: "15. In Luke 1, Mary asked 'How will this be?' but Zechariah asked 'How can I be sure?' Mary was praised and Zechariah was silenced. The difference was:", opts: ["Mary was younger", "Mary asked in faith seeking understanding, Zechariah asked in doubt demanding proof", "God favours women over men", "Zechariah was a priest, Mary was not"], ans: 1 },
+  { q: "16. Jesus turning water into wine at Cana (John 2) is BEST understood as:", opts: ["Jesus encouraging drinking", "A sign revealing His glory and power to transform - bringing joy and new life", "A magic trick to impress guests", "Proof that weddings are more important than preaching"], ans: 1 },
+  { q: "17. In the Parable of the Good Samaritan, the priest and Levite passed by because of religious rules about purity. Jesus' point is:", opts: ["Priests are bad people", "True neighbourliness is shown by merciful action, not by religious position or rules", "Samaritans are better than Jews", "We should not follow religious rules"], ans: 1 },
+  { q: "18. Judas betrayed Jesus for 30 pieces of silver. Peter denied Jesus three times. The KEY difference between them is:", opts: ["Peter's sin was smaller", "Peter repented and returned to Jesus, Judas despaired and did not seek forgiveness", "Judas was not a real disciple", "Jesus loved Peter more"], ans: 1 },
+  { q: "19. On the cross, Jesus cried 'My God, my God, why have you forsaken me?' (Mark 15:34). This shows:", opts: ["Jesus lost faith and stopped being God", "Jesus took the full weight of human sin and separation from God on our behalf", "God had abandoned Jesus forever", "Jesus was confused"], ans: 1 },
+  { q: "20. At Pentecost (Acts 2), the disciples spoke in other tongues. The MAIN purpose was:", opts: ["To show they were better than others", "To empower them to preach the Gospel to all nations and reverse the confusion of Babel", "To entertain the crowd", "To prove they could speak many languages for business"], ans: 1 },
+];
+const writtenQs = [
+  "21. Explain FOUR ways in which human beings are created in the image of God (Imago Dei). (6 marks)",
+  "22. Describe the fall of human beings in Genesis 3 and state THREE consequences of sin. (6 marks)",
+  "23. Explain FOUR promises God made to Abraham in Genesis 12:1-3. (6 marks)",
+  "24. Describe how Moses was called by God in Exodus 3. What FOUR lessons do Christians learn from this call? (6 marks)",
+  "25. Explain FOUR reasons why the Israelites demanded a king in 1 Samuel 8. (6 marks)",
+  "26. State SIX roles of prophets in the Old Testament. (6 marks)",
+  "27. Describe the Annunciation (Luke 1:26-38) and explain THREE lessons Christians learn from Mary's response. (6 marks)",
+  "28. Explain FOUR teachings from the Sermon on the Mount (Matthew 5-7) that guide Christian living today. (6 marks)",
+  "29. Describe the events of the Last Supper and explain its significance to Christians today. (6 marks)",
+  "30. Explain SIX ways Christians can show love for their neighbours in Kenya today. (6 marks)"
+];
+let allResults=[]; let currentId=null;
+async function loadResults(){
+  document.getElementById("list").innerHTML="<p>Loading...</p>";
+  try{
+    let res=await fetch(FIREBASE_URL + "/results.json"); let data=await res.json();
+    if(!data){ document.getElementById("list").innerHTML="<p>No submissions yet.</p>"; return; }
+    allResults=Object.entries(data).map(([id,v])=>({id, ...v}));
+    document.getElementById("list").innerHTML="<h3>Students who submitted - Click to view:</h3>"+allResults.map((r,i)=>`<div class="student-box" onclick="showStudent(${i})"><b>${r.name}</b> - Adm: ${r.adm} - ${r.school}<br><small>Section A: ${r.sectionA} / 40 - Status: ${r.status==="released" ? "✅ Released" : "⏳ Waiting for you to mark"} - Click 👇</small></div>`).join("");
+  }catch(e){ document.getElementById("list").innerHTML="<p>Could not load. Check FIREBASE_URL.</p>"; }
+}
+function showStudent(i){
+  let r=allResults[i]; currentId=r.id;
+  let html=`<div class="card"><h2>${r.name} - ${r.adm}</h2><p>${r.school} | Section A: <b>${r.sectionA} / 40</b> | Status: ${r.status}</p></div>`;
+  html+=`<div class="card"><h2>SECTION A - Her Choices Below Each Question</h2>`;
+  mcqQuestions.forEach((q,qi)=>{
+    let chosen=r.mcq[qi];
+    html+=`<div class="q"><p>${q.q}</p>`;
+    q.opts.forEach((o,oi)=>{
+      let cls="opt"; if(oi===chosen){ cls += (oi===q.ans ? " chosen" : " wrong-chosen"); }
+      let tag = oi===chosen ? " ← SHE CHOSE THIS" : "";
+      let correctTag = oi===q.ans ? " ✅ CORRECT" : "";
+      html+=`<div class="${cls}">${String.fromCharCode(65+oi)}. ${o}${tag}${correctTag}</div>`;
+    });
+    html+=`<p style="font-weight:normal; font-size:13px;">${chosen===q.ans ? "✔ Correct (2/2)" : "✘ Wrong (0/2)"}</p></div>`;
+  });
+  html+=`</div><div class="card"><h2>SECTION B - Her Answers Below Each Question - YOU MARK</h2>`;
+  for(let qq=0; qq<10; qq++){
+    html+=`<div class="q"><p>${writtenQs[qq]}</p><div class="her-answer"><b>✍️ Her Answer:</b><br>${r.written[qq]||"<i>No answer</i>"}</div><label>⭐ Your Mark (0-6): <input class="mark" type="number" id="m${qq}" min="0" max="6" value="${r.marks ? (r.marks[qq]||0) : 0}"> / 6</label></div>`;
+  }
+  html+=`<label>💬 Your Comment For Her</label><textarea id="teacherComment" placeholder="e.g Excellent on prophets, revise Abraham...">${r.comment||""}</textarea>`;
+  html+=`<button onclick="releaseResults()">✅ RELEASE RESULTS TO HER - She Will See Total Automatically</button><div id="totalBox"></div></div>`;
+  document.getElementById("detail").innerHTML=html;
+  window.scrollTo({top:document.getElementById("detail").offsetTop,behavior:"smooth"});
+}
+async function releaseResults(){
+  let b=0; let marks=[];
+  for(let q=0;q<10;q++){ let v=Number(document.getElementById("m"+q).value||0); if(v>6)v=6; if(v<0)v=0; marks.push(v); b+=v; }
+  let r = allResults.find(x=>x.id===currentId);
+  let total = Number(r.sectionA) + b;
+  let comment = document.getElementById("teacherComment").value;
+  if(!confirm(`Release? Section B: ${b}/60, Total: ${total}/100. She will see this immediately. Are you sure?`)) return;
+  try{
+    await fetch(FIREBASE_URL + "/results/" + currentId + ".json", {method:"PATCH", body:JSON.stringify({sectionB:b, total:total, marks:marks, comment:comment, status:"released"})});
+    document.getElementById("totalBox").innerHTML=`<h2>✅ RELEASED!</h2><p>Section A: ${r.sectionA}/40 + Section B: ${b}/60 = <b>Total: ${total}/100</b></p><p>She will now see this on her phone automatically.</p>`;
+    loadResults();
+  }catch(e){ alert("Failed to release. Check internet."); }
+}
+</script>
+</body></html>
