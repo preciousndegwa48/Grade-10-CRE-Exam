@@ -20,4 +20,4 @@
 8. Print / Save as PDF
 
 ## Live Link
-https://preciousndegwa48.github.io/Grade10-CRE-Exam/
+https://preciousndegwa48.github.io/Grade-10-CRE-Exam/
